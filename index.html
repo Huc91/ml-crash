@@ -330,11 +330,11 @@ nav {
       Start from module 1 or jump straight to any topic.
     </div>
     <div class="hero-stats">
-      <div class="stat-item"><span class="stat-num" style="color:var(--c1)">3</span><span class="stat-lbl">Probability</span></div>
-      <div class="stat-item"><span class="stat-num" style="color:var(--c2)">8</span><span class="stat-lbl">ML Concepts</span></div>
-      <div class="stat-item"><span class="stat-num" style="color:var(--c3)">3</span><span class="stat-lbl">Architectures</span></div>
+      <div class="stat-item"><span class="stat-num" style="color:var(--c1)">5</span><span class="stat-lbl">Probability</span></div>
+      <div class="stat-item"><span class="stat-num" style="color:var(--c2)">10</span><span class="stat-lbl">ML Concepts</span></div>
+      <div class="stat-item"><span class="stat-num" style="color:var(--c3)">4</span><span class="stat-lbl">Architectures</span></div>
       <div class="stat-item"><span class="stat-num" style="color:var(--c4)">6</span><span class="stat-lbl">Metrics</span></div>
-      <div class="stat-item"><span class="stat-num">20</span><span class="stat-lbl">Total Concepts</span></div>
+      <div class="stat-item"><span class="stat-num">25</span><span class="stat-lbl">Total Concepts</span></div>
     </div>
   </div>
 
@@ -342,19 +342,19 @@ nav {
     <div class="module-card" onclick="goTo('prob')">
       <div class="module-num">Module 01</div>
       <div class="module-name">Probabilistic<br>Concepts</div>
-      <div class="module-count">3 concepts — Sampling, Determinism, Distribution</div>
+      <div class="module-count">5 concepts — Sampling, Argmax, Softmax, Determinism, Distribution</div>
       <div class="module-dot" style="background:var(--c1)"></div>
     </div>
     <div class="module-card" onclick="goTo('ml')">
       <div class="module-num">Module 02</div>
       <div class="module-name">ML<br>Concepts</div>
-      <div class="module-count">8 concepts — Supervision, Backprop, Loss & more</div>
+      <div class="module-count">10 concepts — Supervision, MLM, Autoregressive, Loss & more</div>
       <div class="module-dot" style="background:var(--c2)"></div>
     </div>
     <div class="module-card" onclick="goTo('arch')">
       <div class="module-num">Module 03</div>
       <div class="module-name">Neural<br>Architectures</div>
-      <div class="module-count">3 types — Feedforward, Recurrent, Transformer</div>
+      <div class="module-count">4 concepts — Token, Feedforward, Recurrent, Transformer</div>
       <div class="module-dot" style="background:var(--c3)"></div>
     </div>
     <div class="module-card" onclick="goTo('metr')">
@@ -382,15 +382,62 @@ nav {
         <div class="concept-name">Sampling</div>
         <div class="concept-toggle">+</div>
       </div>
-      <div class="concept-short">Drawing values from a probability distribution.</div>
+      <div class="concept-short">Drawing values from a distribution — proportional to their probability, with randomness.</div>
       <div class="concept-detail">
         <div class="concept-body">
-          Sampling means picking a random outcome according to a probability distribution. Instead of always picking the most likely result, you draw a value — some outcomes come up more often because they're more probable.<br><br>
-          In language models, "temperature" controls sampling: high temp → more random draws; low temp → nearly always the top pick.
+          Here's <em>exactly</em> how sampling works, step by step:<br><br>
+          <strong>1.</strong> You have a distribution: cat=0.55, dog=0.25, bird=0.14, fish=0.06 (must sum to 1)<br>
+          <strong>2.</strong> Lay them on a number line from 0→1, each segment sized by its probability:<br>
+          <svg viewBox="0 0 320 52" style="width:100%;margin:10px 0 4px;display:block" onclick="event.stopPropagation()">
+            <rect x="0" y="16" width="176" height="18" fill="var(--c1)" opacity=".65" rx="2"/>
+            <rect x="177" y="16" width="80" height="18" fill="var(--c2)" opacity=".6" rx="2"/>
+            <rect x="258" y="16" width="45" height="18" fill="var(--c3)" opacity=".55" rx="2"/>
+            <rect x="304" y="16" width="16" height="18" fill="var(--c4)" opacity=".5" rx="2"/>
+            <text x="88" y="29" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="white">cat 0.55</text>
+            <text x="217" y="29" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="white">dog 0.25</text>
+            <text x="280" y="29" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="white">bird</text>
+            <text x="312" y="29" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="white">fish</text>
+            <line x1="230" y1="10" x2="230" y2="38" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <text x="230" y="8" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="var(--ink)">r=0.72 → dog</text>
+            <text x="0" y="50" font-family="JetBrains Mono" font-size="7" fill="var(--muted)">0</text>
+            <text x="176" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="var(--muted)">0.55</text>
+            <text x="258" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="var(--muted)">0.80</text>
+            <text x="320" y="50" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="var(--muted)">1.0</text>
+          </svg>
+          <strong>3.</strong> Draw a uniform random number r ∈ [0,1] — e.g., r=0.72<br>
+          <strong>4.</strong> See which segment r lands in → that's your sample (r=0.72 → dog's zone [0.55, 0.80))<br><br>
+          Cat gets picked ~55% of draws. Dog ~25%. You're not ignoring low-probability outcomes — you're using probabilities as <em>weights in a lottery</em>. Compare with argmax: argmax would always return cat. Sampling sometimes returns dog, rarely bird or fish.<br><br>
+          <strong>Temperature</strong> is a number you divide the raw scores (logits) by before computing softmax. It reshapes the distribution:<br>
+          • T→0: distribution collapses to argmax (one outcome → 100%)<br>
+          • T=1: original distribution, unchanged<br>
+          • T→∞: distribution flattens toward uniform (all equally likely, pure noise)
         </div>
         <div class="concept-example" style="border-color:var(--c1)">
           <div class="ex-label">Example</div>
-          Roll a loaded die where 6 appears 50% of the time. Sampling from it: you don't always get 6, but you get it most. That's sampling from a skewed distribution.
+          r=0.31 → cat's zone [0, 0.55) → "cat". r=0.72 → dog's zone [0.55, 0.80) → "dog". At T=0.1 the logits get huge relative to each other → P(cat)≈0.99 → nearly always "cat". At T=2 the logits shrink → probs flatten → much more variety. LLMs use T≈0 for code generation (want correct, predictable output) and T≈0.8 for creative writing.
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top">
+        <div class="concept-name">Argmax</div>
+        <div class="concept-toggle">+</div>
+      </div>
+      <div class="concept-short">Return the index of the single highest value — always, deterministically.</div>
+      <div class="concept-detail">
+        <div class="concept-body">
+          <strong>argmax(f)</strong> literally means "the argument x that maximizes f(x)." In plain English: scan a list of numbers, return the <em>position</em> of the biggest one.<br><br>
+          Given probabilities [cat=0.55, dog=0.25, bird=0.14, fish=0.06] → argmax = index 0 → "cat". Run it a million times, you always get "cat". No randomness. Only the ranking matters — not the actual values. Even if cat=0.51 and dog=0.49, argmax still returns cat 100% of the time.<br><br>
+          <strong>Why argmax is called "greedy":</strong> it commits fully to the current winner and throws away all information about everything else. This is fast and deterministic, but creates two problems:<br>
+          • <strong>Repetition loops:</strong> if "the" is always the highest-probability next word, the model generates "the the the the..." forever<br>
+          • <strong>No diversity:</strong> same input = always same output. Useful for testing, terrible for creative tasks<br><br>
+          Temperature=0 in a language model effectively means: at each step, take argmax of the logits.
+        </div>
+        <div class="concept-example" style="border-color:var(--c1)">
+          <div class="ex-label">Example</div>
+          <code style="font-family:'JetBrains Mono';font-size:12px">np.argmax([0.55, 0.25, 0.14, 0.06]) → 0</code><br><br>
+          That 0 means index 0, which is "cat." Now compare: <code style="font-family:'JetBrains Mono';font-size:12px">np.argmax([0.26, 0.25, 0.25, 0.24])</code> → still 0. Even though all four are nearly equal, argmax commits hard to the leader. Sampling would pick each one about 25% of the time.
         </div>
       </div>
     </div>
@@ -430,6 +477,31 @@ nav {
         </div>
       </div>
     </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top">
+        <div class="concept-name">Softmax</div>
+        <div class="concept-toggle">+</div>
+      </div>
+      <div class="concept-short">Converts raw scores into probabilities that sum to 1.</div>
+      <div class="concept-detail">
+        <div class="concept-body">
+          A neural network's final layer spits out raw numbers called <strong>logits</strong> — they can be anything: negative, zero, large. They're not probabilities yet. Softmax converts them.<br><br>
+          <strong>The formula:</strong> softmax(xᵢ) = exp(xᵢ) / Σ exp(xⱼ)<br><br>
+          Step by step with logits [2.0, 1.0, 0.5]:<br>
+          <strong>1. Exponentiate each:</strong> exp(2.0)=7.39, exp(1.0)=2.72, exp(0.5)=1.65<br>
+          <strong>2. Sum them:</strong> 7.39 + 2.72 + 1.65 = 11.76<br>
+          <strong>3. Divide each by the sum:</strong> 7.39/11.76=0.63, 2.72/11.76=0.23, 1.65/11.76=0.14<br>
+          <strong>Result:</strong> [0.63, 0.23, 0.14] — real probabilities, all positive, all sum to 1 ✓<br><br>
+          <strong>Why exp()?</strong> Two reasons: (1) exp turns any real number into a positive number, so you can't get negative probabilities. (2) exp amplifies differences — a logit of 4 beats a logit of 2 by a lot more than the raw gap suggests. This is what makes the winner "win harder" at low temperatures.<br><br>
+          Softmax is the final step before argmax or sampling. Every time an LLM picks the next token, it runs softmax on thousands of logits (one per word in the vocabulary), then either argmaxes or samples.
+        </div>
+        <div class="concept-example" style="border-color:var(--c1)">
+          <div class="ex-label">Example</div>
+          Logits [-1, 0, 3] → exp: [0.37, 1.0, 20.1] → sum: 21.47 → softmax: [0.017, 0.047, 0.936]. The 3 had a huge advantage because exp amplifies it. The -1 and 0, while 4 points apart from 3, get squeezed near zero. This is why a slight logit lead can translate to completely dominating probabilities.
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Distribution Visual -->
@@ -450,27 +522,66 @@ nav {
         <text x="250" y="60" font-family="JetBrains Mono" font-size="9" fill="#7a7268">low prob</text>
       </svg>
     </div>
-    <div class="diagram-box">
-      <div class="diagram-title">Sampling vs Argmax</div>
-      <svg class="viz" viewBox="0 0 340 120">
-        <!-- bars -->
-        <rect x="30" y="40" width="40" height="55" fill="#e8522a" opacity=".7" rx="2"/>
-        <rect x="90" y="65" width="40" height="30" fill="#e8522a" opacity=".4" rx="2"/>
-        <rect x="150" y="78" width="40" height="17" fill="#e8522a" opacity=".3" rx="2"/>
-        <rect x="210" y="85" width="40" height="10" fill="#e8522a" opacity=".2" rx="2"/>
-        <text x="50" y="36" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#e8522a">0.55</text>
-        <text x="110" y="61" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#7a7268">0.25</text>
-        <text x="170" y="74" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#7a7268">0.14</text>
-        <text x="230" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#7a7268">0.06</text>
-        <line x1="20" y1="95" x2="270" y2="95" stroke="#d5cfc4" stroke-width="1"/>
-        <text x="50" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">cat</text>
-        <text x="110" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">dog</text>
-        <text x="170" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">bird</text>
-        <text x="230" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">fish</text>
-        <text x="290" y="50" font-family="JetBrains Mono" font-size="8" fill="#e8522a">← argmax</text>
-        <text x="290" y="65" font-family="JetBrains Mono" font-size="8" fill="#7a7268">sample</text>
-        <text x="290" y="77" font-family="JetBrains Mono" font-size="8" fill="#7a7268">any bar</text>
+    <div class="diagram-box" style="flex:1.4">
+      <div class="diagram-title">Temperature → Softmax → Probabilities</div>
+      <div style="display:flex;align-items:center;gap:10px;margin:8px 0 10px">
+        <span style="font-family:'JetBrains Mono';font-size:11px;color:var(--muted)">T=</span>
+        <input type="range" id="tempSlider" min="0.05" max="3" step="0.05" value="1"
+          style="flex:1;accent-color:var(--c1);cursor:pointer" onclick="event.stopPropagation()">
+        <span id="tempVal" style="font-family:'JetBrains Mono';font-size:12px;color:var(--c1);min-width:36px;font-weight:700">1.00</span>
+      </div>
+      <svg id="tempViz" viewBox="0 0 300 108" style="width:100%;display:block">
+        <line x1="10" y1="88" x2="290" y2="88" stroke="var(--line)" stroke-width="1"/>
+        <text x="55"  y="102" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--muted)">cat</text>
+        <text x="115" y="102" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--muted)">dog</text>
+        <text x="175" y="102" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--muted)">bird</text>
+        <text x="235" y="102" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--muted)">fish</text>
+        <rect id="tbar0" x="35"  width="40" rx="2" fill="var(--c1)" opacity=".8"/>
+        <rect id="tbar1" x="95"  width="40" rx="2" fill="var(--c1)" opacity=".55"/>
+        <rect id="tbar2" x="155" width="40" rx="2" fill="var(--c1)" opacity=".4"/>
+        <rect id="tbar3" x="215" width="40" rx="2" fill="var(--c1)" opacity=".25"/>
+        <text id="tlbl0" x="55"  text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--c1)"/>
+        <text id="tlbl1" x="115" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--muted)"/>
+        <text id="tlbl2" x="175" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--muted)"/>
+        <text id="tlbl3" x="235" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--muted)"/>
+        <text id="tempMode" x="150" y="14" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--muted)" font-style="italic"/>
       </svg>
+      <script>
+      (function(){
+        const logits = [2.0, 1.0, 0.5, 0.2];
+        const bars = [0,1,2,3].map(i => document.getElementById('tbar'+i));
+        const lbls = [0,1,2,3].map(i => document.getElementById('tlbl'+i));
+        const slider = document.getElementById('tempSlider');
+        const valEl  = document.getElementById('tempVal');
+        const modeEl = document.getElementById('tempMode');
+        const maxH = 72, baseY = 88;
+        function softmax(arr) {
+          const m = Math.max(...arr);
+          const e = arr.map(x => Math.exp(x - m));
+          const s = e.reduce((a,b)=>a+b,0);
+          return e.map(x => x/s);
+        }
+        function update() {
+          const T = parseFloat(slider.value);
+          valEl.textContent = T.toFixed(2);
+          const probs = softmax(logits.map(l => l/T));
+          bars.forEach((bar, i) => {
+            const h = Math.max(2, probs[i] * maxH);
+            bar.setAttribute('y', baseY - h);
+            bar.setAttribute('height', h);
+            lbls[i].setAttribute('y', baseY - h - 4);
+            lbls[i].textContent = probs[i].toFixed(2);
+          });
+          if (T <= 0.2)      modeEl.textContent = '→ argmax: cat always wins';
+          else if (T <= 0.6) modeEl.textContent = '→ low T: cat dominates';
+          else if (T <= 1.4) modeEl.textContent = '→ T≈1: original distribution';
+          else if (T <= 2.2) modeEl.textContent = '→ high T: flattening out';
+          else               modeEl.textContent = '→ T→∞: near-uniform (noise)';
+        }
+        slider.addEventListener('input', update);
+        update();
+      })();
+      </script>
     </div>
   </div>
 </div>
@@ -499,26 +610,125 @@ nav {
       <div class="concept-top"><div class="concept-name">Self-Supervision</div><div class="concept-toggle">+</div></div>
       <div class="concept-short">Creating labels from the data itself — no human needed.</div>
       <div class="concept-detail">
-        <div class="concept-body">Self-supervised models generate their own supervision signal from raw data. The most famous example: language modeling — mask a word, predict it from context. No human labels needed, so you can use the entire internet.</div>
-        <div class="concept-example"><div class="ex-label">Example</div>"The cat sat on the ___." The model must predict "mat". The label came free from the sentence itself. This is how GPT-style models are pre-trained.</div>
+        <div class="concept-body">Self-supervised models generate their own supervision signal from raw data. The most famous example: language modeling — mask a word, predict it from context. No human labels needed, so you can use the entire internet. Self-supervision is the umbrella — MLM and autoregressive (below) are the two main flavors of how it's done.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>"The cat sat on the ___." The model must predict "mat". The label came free from the sentence itself — no human wrote "mat" as the answer.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Masked Language Model (MLM)</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Predict a hidden token using context from BOTH sides — left and right.</div>
+      <div class="concept-detail">
+        <div class="concept-body">
+          During training, ~15% of tokens are randomly replaced with [MASK]. The model must predict what was there using all surrounding context — it can look both left AND right of the gap:<br><br>
+          <svg viewBox="0 0 310 52" style="width:100%;margin:8px 0 4px;display:block" onclick="event.stopPropagation()">
+            <rect x="2" y="6" width="86" height="22" rx="2" fill="var(--c2)" opacity=".2" stroke="var(--c2)" stroke-width="1"/>
+            <text x="45" y="20" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--c2)">why is the</text>
+            <rect x="92" y="2" width="54" height="30" rx="2" fill="var(--c2)" opacity=".4" stroke="var(--c2)" stroke-width="2"/>
+            <text x="119" y="15" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="var(--c2)" font-weight="700">[MASK]</text>
+            <text x="119" y="27" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="white" opacity=".9">= chicken</text>
+            <rect x="150" y="6" width="122" height="22" rx="2" fill="var(--c2)" opacity=".2" stroke="var(--c2)" stroke-width="1"/>
+            <text x="211" y="20" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--c2)">crossing the road</text>
+            <text x="46" y="46" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="var(--c2)" opacity=".55">→ → →</text>
+            <text x="200" y="46" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="var(--c2)" opacity=".55">← ← ←</text>
+            <text x="119" y="48" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--c2)">↑ both sides inform the guess</text>
+          </svg>
+          This is called <strong>bidirectional</strong> — the model reads the entire sentence before making a guess. Right context makes prediction dramatically easier and forces the model to learn rich semantic meaning for every word.<br><br>
+          <strong>What it's used for:</strong> tasks where you have the full text and need to understand or label it:<br>
+          • Sentiment analysis — seeing both sides tells you whether a blank should be positive or negative<br>
+          • Named entity recognition — label words as person/place/org within existing text<br>
+          • Question answering — find the answer span within a given passage<br>
+          • Any classification over complete text<br><br>
+          <strong>What it's NOT used for:</strong> generating new text. MLM only learns to fill blanks — it has no concept of "what should come next" in an open-ended sequence.<br><br>
+          Famous MLM models: <strong>BERT</strong>, RoBERTa, DistilBERT.
+        </div>
+        <div class="concept-example">
+          <div class="ex-label">Example</div>
+          Debugging a sentiment classifier: input is "The service was [MASK] but the food was great." Left alone: "The service was" is ambiguous. But the right side — "but the food was great" — implies contrast. The service must have been bad. BERT sees this and predicts "terrible". A GPT-style model starting from the left would have to guess blind. This is why BERT dominates classification tasks.
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Autoregressive Language Model</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Predict ONLY the next token using only what came before — repeat to generate text.</div>
+      <div class="concept-detail">
+        <div class="concept-body">
+          During training, the model sees tokens 1…N and must predict token N+1 using ONLY left context. Looking ahead is explicitly forbidden — a "causal mask" zeroes out attention scores for any future position, so the model literally cannot access them:<br><br>
+          <svg viewBox="0 0 310 52" style="width:100%;margin:8px 0 4px;display:block" onclick="event.stopPropagation()">
+            <rect x="2" y="6" width="208" height="22" rx="2" fill="var(--c1)" opacity=".2" stroke="var(--c1)" stroke-width="1"/>
+            <text x="105" y="20" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--c1)">why is the chicken crossing the</text>
+            <rect x="214" y="2" width="40" height="30" rx="2" fill="var(--c1)" opacity=".4" stroke="var(--c1)" stroke-width="2"/>
+            <text x="234" y="15" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--c1)" font-weight="700">[ ? ]</text>
+            <text x="234" y="27" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="white" opacity=".9">road</text>
+            <text x="100" y="46" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="var(--c1)" opacity=".55">→ → → → → → → →</text>
+            <text x="234" y="47" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--c1)">↑</text>
+            <text x="258" y="46" font-family="JetBrains Mono" font-size="7" fill="var(--muted)">predict next</text>
+          </svg>
+          At generation time, this becomes a loop:<br>
+          1. Start with the prompt<br>
+          2. Predict the next token (sample or argmax from softmax output)<br>
+          3. Append that token to the input<br>
+          4. Feed everything back in → repeat<br><br>
+          This is why ChatGPT types word-by-word — it runs the full model once per token. A 200-word response ≈ 267 tokens = 267 separate forward passes through the entire network.<br><br>
+          <strong>What it's used for:</strong> generating text, code, dialogue — anything producing new content token by token.<br><br>
+          <strong>Trade-off vs MLM:</strong> better at generation, weaker at understanding. For classifying existing text → BERT wins. For writing new text → GPT wins. That's why BERT powers search engines, while GPT powers chatbots.<br><br>
+          Famous autoregressive models: <strong>GPT-2, GPT-3, GPT-4, LLaMA, Mistral, Claude</strong>.
+        </div>
+        <div class="concept-example">
+          <div class="ex-label">Example</div>
+          "why is the chicken crossing the" → predicts "road". Input becomes "why is the chicken crossing the road" → predicts "?" or "because". One token per step. The model never saw that "road" was coming when it was choosing "chicken" — each token is generated blind to the future. This is also why generation can go wrong: a bad early token choice compounds into a bad sentence, since there's no going back.
+        </div>
       </div>
     </div>
 
     <div class="concept-card" onclick="toggle(this)">
       <div class="concept-top"><div class="concept-name">Log-Likelihood</div><div class="concept-toggle">+</div></div>
-      <div class="concept-short">Log of the probability the model assigns to the true output.</div>
+      <div class="concept-short">A score measuring how confident the model was about the right answer — the higher, the better.</div>
       <div class="concept-detail">
-        <div class="concept-body">If a model assigns probability p to the correct answer, log-likelihood = log(p). We want this to be as high as possible (less negative). We use log because: (1) it's numerically stable with tiny probabilities, (2) turns products into sums, (3) same argmax as likelihood.</div>
-        <div class="concept-example"><div class="ex-label">Example</div>Model says P("cat") = 0.8 for correct class. log(0.8) ≈ −0.22. If it said P("cat") = 0.1, log(0.1) ≈ −2.3 — much worse.</div>
+        <div class="concept-body">
+          Start from scratch. After softmax, your model outputs a probability for every possible answer. Say the correct answer is "cat" and the model says P(cat)=0.8. That's the <strong>likelihood</strong> — how likely the model thought the correct answer was.<br><br>
+          <strong>Why take the log?</strong> Three concrete reasons:<br><br>
+          <strong>1. Tiny numbers multiply into invisibility.</strong> If you have 100 tokens in a sentence and each has probability ~0.3, the joint probability is 0.3¹⁰⁰ = a number so small computers round it to 0. log turns multiplication into addition: log(0.3 × 0.3 × ... × 0.3) = 100 × log(0.3) = −52. Manageable.<br><br>
+          <strong>2. Log preserves the winner.</strong> log is monotonically increasing — the highest probability still gives the highest log-probability. So argmax of probabilities = argmax of log-probabilities. You can work in log space without changing which answer "wins."<br><br>
+          <strong>3. The scale is intuitive.</strong> log(1.0)=0 (perfect confidence), log(0.5)≈−0.69, log(0.1)≈−2.3, log(0.001)≈−6.9. More wrong = more negative. You minimize −log(p) during training, which is the same as maximizing log(p).<br><br>
+          <strong>−log(p) is called cross-entropy loss.</strong> It's the exact same thing as log-likelihood, just negated so you can "minimize" it.
+        </div>
+        <div class="concept-example">
+          <div class="ex-label">Example</div>
+          Model outputs probabilities after softmax: [cat=0.80, dog=0.15, fish=0.05]. Correct answer is cat. Likelihood = 0.80. Log-likelihood = log(0.80) ≈ −0.22. Loss = −(−0.22) = 0.22.<br><br>
+          Now the model is terrible: [cat=0.05, dog=0.90, fish=0.05]. Likelihood = 0.05. Log-likelihood = log(0.05) ≈ −3.0. Loss = 3.0. The gradient flows back and pushes the model to assign more probability to cat next time.
+        </div>
       </div>
     </div>
 
     <div class="concept-card" onclick="toggle(this)">
       <div class="concept-top"><div class="concept-name">Loss Function</div><div class="concept-toggle">+</div></div>
-      <div class="concept-short">A number measuring how wrong the model's prediction is.</div>
+      <div class="concept-short">A single number that says "how wrong are you?" — training is just making this number smaller.</div>
       <div class="concept-detail">
-        <div class="concept-body">The loss function turns prediction error into a single scalar. Training = minimizing this number. Common losses: Cross-Entropy for classification, MSE for regression. The entire training loop revolves around reducing this value.</div>
-        <div class="concept-example"><div class="ex-label">Example</div>Prediction: [0.1, 0.8, 0.1]. True label: class 1. Cross-entropy loss = −log(0.8) ≈ 0.22. If prediction were [0.33, 0.34, 0.33], loss = −log(0.34) ≈ 1.08 — much higher.</div>
+        <div class="concept-body">
+          The model makes a prediction. The loss function looks at that prediction, compares it to the correct answer, and returns a single number. Big number = very wrong. Small number = close. Zero = perfect. Training is literally just: run the model, compute the loss, adjust the model weights to make the loss smaller. Repeat millions of times.<br><br>
+          There are two main flavors depending on what you're predicting:<br><br>
+          <strong>MSE (Mean Squared Error) — for predicting a number.</strong><br>
+          Use this when the answer is a continuous value like a price, temperature, or age.<br>
+          Formula: average of (prediction − truth)²<br>
+          Example: you predict house price = $400k, truth = $500k. Error = -100k. Squared = 10,000,000,000. (The squaring punishes big mistakes more and makes all errors positive.)<br>
+          Run this for 1000 houses, average the squared errors → your MSE loss.<br><br>
+          <strong>Cross-Entropy — for predicting a category.</strong><br>
+          Use this when the answer is one of several classes (cat/dog/fish, spam/not-spam, next word).<br>
+          Formula: −log(probability you assigned to the correct class)<br>
+          You already know this — it's exactly the negative log-likelihood from above.<br>
+          Example: correct answer is "cat". Model said P(cat)=0.8 → loss = −log(0.8) ≈ 0.22 (good). Model said P(cat)=0.02 → loss = −log(0.02) ≈ 3.9 (bad). The model gets punished hard for being confidently wrong.<br><br>
+          <strong>Why two different losses?</strong> MSE assumes errors have a magnitude — being $100k off is meaningful. Cross-entropy assumes errors are categorical — there's no "how far off" between saying "cat" vs "fish", only right or wrong. Using MSE for categories and cross-entropy for numbers would give garbage results.
+        </div>
+        <div class="concept-example">
+          <div class="ex-label">Example</div>
+          LLM predicting the next word in "The cat sat on the ___":<br>
+          Vocab: [mat=0.70, floor=0.20, dog=0.10]. Correct answer: "mat".<br>
+          Cross-entropy loss = −log(0.70) ≈ 0.36.<br><br>
+          If instead the model said [mat=0.01, floor=0.01, dog=0.98] — completely wrong:<br>
+          Loss = −log(0.01) ≈ 4.6. The gradient screams at the model to change its weights so it assigns more probability to "mat" in this context.
+        </div>
       </div>
     </div>
 
@@ -625,6 +835,44 @@ nav {
 
   <div class="concepts-grid">
     <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Token</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">The basic unit of text a model processes — not a word, but a chunk from a fixed vocabulary.</div>
+      <div class="concept-detail">
+        <div class="concept-body">
+          Before any math, text must become numbers. Step one: split text into <strong>tokens</strong> — chunks from a fixed vocabulary of ~50,000–100,000 pieces. Tokens are <em>not</em> words. They're subword units chosen so that common words are one token, and rare/unknown words get broken into recognizable pieces:<br><br>
+          <svg viewBox="0 0 300 68" style="width:100%;margin:8px 0 2px;display:block" onclick="event.stopPropagation()">
+            <text x="0" y="14" font-family="JetBrains Mono" font-size="9" fill="var(--muted)">"unhelpful" →</text>
+            <rect x="96" y="2" width="28" height="18" rx="2" fill="var(--c3)" opacity=".25" stroke="var(--c3)" stroke-width="1"/>
+            <rect x="127" y="2" width="38" height="18" rx="2" fill="var(--c3)" opacity=".25" stroke="var(--c3)" stroke-width="1"/>
+            <rect x="168" y="2" width="26" height="18" rx="2" fill="var(--c3)" opacity=".25" stroke="var(--c3)" stroke-width="1"/>
+            <text x="110" y="14" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--c3)">un</text>
+            <text x="146" y="14" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--c3)">help</text>
+            <text x="181" y="14" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--c3)">ful</text>
+            <text x="200" y="14" font-family="JetBrains Mono" font-size="9" fill="var(--muted)">= 3 tokens</text>
+            <text x="0" y="42" font-family="JetBrains Mono" font-size="9" fill="var(--muted)">"The cat sat" →</text>
+            <rect x="96" y="28" width="28" height="18" rx="2" fill="var(--c3)" opacity=".25" stroke="var(--c3)" stroke-width="1"/>
+            <rect x="127" y="28" width="28" height="18" rx="2" fill="var(--c3)" opacity=".25" stroke="var(--c3)" stroke-width="1"/>
+            <rect x="158" y="28" width="24" height="18" rx="2" fill="var(--c3)" opacity=".25" stroke="var(--c3)" stroke-width="1"/>
+            <text x="110" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--c3)">The</text>
+            <text x="141" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--c3)">cat</text>
+            <text x="170" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--c3)">sat</text>
+            <text x="188" y="42" font-family="JetBrains Mono" font-size="9" fill="var(--muted)">= 3 tokens</text>
+            <text x="110" y="58" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="var(--muted)">ID:464</text>
+            <text x="141" y="58" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="var(--muted)">ID:3797</text>
+            <text x="170" y="58" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="var(--muted)">ID:3332</text>
+            <text x="192" y="58" font-family="JetBrains Mono" font-size="7" fill="var(--muted)">← integer IDs</text>
+          </svg>
+          The model never sees text — it sees a list of integers. Each integer is looked up in an <strong>embedding table</strong> that converts it to a vector of ~768–8192 numbers. That vector is what the neural network actually operates on.<br><br>
+          <strong>Context window</strong> = the maximum number of tokens the model can process at once. GPT-4's context window: 128,000 tokens ≈ ~96,000 words ≈ a full novel. When people say "the model forgot what you said earlier," they mean the early tokens fell out of the context window.
+        </div>
+        <div class="concept-example">
+          <div class="ex-label">Example</div>
+          "Hello world!" → token IDs [15496, 995, 0] in GPT-2. Three tokens. Each gets converted to a 768-dimensional vector by the embedding layer, giving you a 3×768 matrix as input to the model. Every word, sentence, and paragraph the model has ever processed — it all arrived as a list of integers like this.
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
       <div class="concept-top"><div class="concept-name">Feedforward (MLP)</div><div class="concept-toggle">+</div></div>
       <div class="concept-short">Layers of neurons, data flows one direction: input → output.</div>
       <div class="concept-detail">
@@ -635,19 +883,50 @@ nav {
 
     <div class="concept-card" onclick="toggle(this)">
       <div class="concept-top"><div class="concept-name">Recurrent (RNN/LSTM)</div><div class="concept-toggle">+</div></div>
-      <div class="concept-short">Has memory — processes sequences by feeding output back as input.</div>
+      <div class="concept-short">Reads tokens one at a time, left to right, carrying a memory forward — but that memory fades.</div>
       <div class="concept-detail">
-        <div class="concept-body">RNNs process sequences step by step, maintaining a hidden state that carries information forward. Problem: vanishing gradients (can't remember far back). LSTMs fix this with gates (forget, input, output) that control what to keep/discard. Good for time series, but largely replaced by Transformers for NLP.</div>
-        <div class="concept-example"><div class="ex-label">Example</div>Reading "The bank by the river bank…" — an LSTM's hidden state remembers "river" when parsing the second "bank", helping disambiguate its meaning.</div>
+        <div class="concept-body">
+          Imagine reading a book by covering everything except one word at a time, and you're only allowed a single sticky note to jot things down. That's an RNN.<br><br>
+          At each step it does three things: (1) read the current token, (2) look at its sticky note (the <strong>hidden state</strong> — a fixed-size list of numbers summarizing everything seen so far), (3) write a new version of the note. The note size never grows — new words overwrite old ones.<br><br>
+          <strong>The vanishing gradient problem (why RNNs forget):</strong><br>
+          Training a neural network means computing how much each early decision contributed to the final error — and propagating that signal backward. In an RNN, the signal from token 1 must pass through every intermediate step to reach the loss. Each step multiplies the signal by a small number (~0.9). After 100 steps: 0.9¹⁰⁰ ≈ 0.000026. The signal disappears. The model can't learn that token 1 mattered.<br><br>
+          <strong>LSTM adds three gates to the sticky note:</strong><br>
+          • <strong>Forget gate</strong> — decides what to erase ("I don't need the subject from 50 words ago")<br>
+          • <strong>Input gate</strong> — decides what to write from the current token<br>
+          • <strong>Output gate</strong> — decides what to share from the note right now<br><br>
+          Better than plain RNNs, but still struggles past ~500–1000 tokens. The core problem remains: any token's influence must travel through every step to reach distant tokens. Transformers eliminated this bottleneck.
+        </div>
+        <div class="concept-example">
+          <div class="ex-label">Example</div>
+          "The bank by the river bank is flooded" — when reaching the second "bank", an LSTM's hidden state should still carry the "river" context to resolve the ambiguity (financial bank vs. riverbank). With an RNN, "river" might have been partially overwritten by "the", "by", etc. With an LSTM, a gate explicitly chose to keep "river" on the note.
+        </div>
       </div>
     </div>
 
     <div class="concept-card" onclick="toggle(this)">
       <div class="concept-top"><div class="concept-name">Transformer</div><div class="concept-toggle">+</div></div>
-      <div class="concept-short">Processes all tokens in parallel using self-attention.</div>
+      <div class="concept-short">Every token talks to every other token simultaneously — no sequential chain, no forgetting.</div>
       <div class="concept-detail">
-        <div class="concept-body">Transformers use self-attention: every token attends to every other token simultaneously (no sequential processing). Key components: multi-head attention, positional encoding, feed-forward sublayers, layer norm. Parallelizable → scalable. Powers GPT, BERT, and virtually all modern LLMs.</div>
-        <div class="concept-example"><div class="ex-label">Example</div>In "The animal didn't cross the street because it was too tired" — self-attention lets "it" directly attend to "animal" with high weight, resolving the reference without reading sequentially.</div>
+        <div class="concept-body">
+          The Transformer scraps the left-to-right reading entirely. Instead, <em>all tokens are processed at once</em>, and every token is allowed to directly look at every other token — in one step.<br><br>
+          The mechanism is called <strong>self-attention</strong>. Here's how it works mechanically:<br><br>
+          Each token generates three small vectors:<br>
+          • <strong>Q (Query)</strong> — "What am I looking for?" e.g. "sat" asks: "who performed me?"<br>
+          • <strong>K (Key)</strong> — "What do I contain?" e.g. "cat" says: "I'm a subject/agent"<br>
+          • <strong>V (Value)</strong> — "What info do I share if someone attends to me?"<br><br>
+          <strong>Attention score from token A → token B</strong> = dot_product(A's Q, B's K), then run softmax over all B's to get weights that sum to 1.<br>
+          <strong>Output for token A</strong> = weighted sum of all V's<br><br>
+          So "sat"'s query matches "cat"'s key strongly → high score → "cat"'s value floods into "sat"'s output. "sat" now knows who did the sitting — directly, without a chain of hidden states.<br><br>
+          The <strong>attention heatmap diagram</strong> below shows this: each cell's color = how much the row-word attends to the col-word. "sat"→"cat" is the brightest cell in that row.<br><br>
+          <strong>Why this beats RNN:</strong><br>
+          • Parallel — all tokens computed at once, not one-by-one. Much faster training.<br>
+          • No chain — "sat" directly attends to "The" from token 1, no gradient vanishing.<br>
+          • Context window = how many tokens the model can "see" at once (GPT-4: 128,000 tokens).
+        </div>
+        <div class="concept-example">
+          <div class="ex-label">Example</div>
+          "The animal didn't cross the street because it was too tired." — when processing "it", its Query asks "what subject am I referring to?" Both "animal" and "street" are candidates. The attention mechanism computes scores for both. "animal" scores higher (animals get tired; streets don't) → "it" attends to "animal". No sequential reading needed — this comparison happens in one parallel computation across all tokens.
+        </div>
       </div>
     </div>
   </div>
@@ -655,20 +934,16 @@ nav {
   <!-- Architecture diagrams -->
   <div class="diagram-row">
     <div class="diagram-box">
-      <div class="diagram-title">Feedforward Network</div>
+      <div class="diagram-title">Feedforward — One Direction, No Memory</div>
       <svg class="viz" viewBox="0 0 340 130">
-        <!-- Input nodes -->
         <circle cx="40" cy="35" r="10" fill="none" stroke="#27a060" stroke-width="1.5"/>
         <circle cx="40" cy="65" r="10" fill="none" stroke="#27a060" stroke-width="1.5"/>
         <circle cx="40" cy="95" r="10" fill="none" stroke="#27a060" stroke-width="1.5"/>
-        <!-- Hidden nodes -->
         <circle cx="140" cy="25" r="10" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
         <circle cx="140" cy="55" r="10" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
         <circle cx="140" cy="85" r="10" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
         <circle cx="140" cy="110" r="10" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
-        <!-- Output node -->
         <circle cx="240" cy="65" r="12" fill="#27a060" fill-opacity=".4" stroke="#27a060" stroke-width="2"/>
-        <!-- connections (sample) -->
         <line x1="50" y1="35" x2="130" y2="25" stroke="#27a060" stroke-width=".7" opacity=".4"/>
         <line x1="50" y1="35" x2="130" y2="55" stroke="#27a060" stroke-width=".7" opacity=".4"/>
         <line x1="50" y1="65" x2="130" y2="55" stroke="#27a060" stroke-width=".7" opacity=".4"/>
@@ -679,32 +954,114 @@ nav {
         <line x1="150" y1="55" x2="228" y2="63" stroke="#27a060" stroke-width=".7" opacity=".4"/>
         <line x1="150" y1="85" x2="228" y2="67" stroke="#27a060" stroke-width=".7" opacity=".4"/>
         <line x1="150" y1="110" x2="228" y2="70" stroke="#27a060" stroke-width=".7" opacity=".4"/>
-        <!-- labels -->
         <text x="40" y="120" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">input</text>
         <text x="140" y="125" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">hidden</text>
         <text x="240" y="85" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#27a060">output</text>
-        <text x="290" y="50" font-family="JetBrains Mono" font-size="9" fill="#7a7268">→ one</text>
-        <text x="290" y="63" font-family="JetBrains Mono" font-size="9" fill="#7a7268">direction</text>
+        <text x="285" y="48" font-family="JetBrains Mono" font-size="8" fill="#7a7268">→ one</text>
+        <text x="285" y="60" font-family="JetBrains Mono" font-size="8" fill="#7a7268">direction</text>
+        <text x="285" y="72" font-family="JetBrains Mono" font-size="8" fill="#7a7268">no loops</text>
       </svg>
     </div>
+
     <div class="diagram-box">
-      <div class="diagram-title">Self-Attention (Transformer)</div>
+      <div class="diagram-title">RNN — Sequential Chain, Fading Memory</div>
       <svg class="viz" viewBox="0 0 340 130">
-        <!-- tokens -->
-        <rect x="20" y="50" width="44" height="24" rx="3" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
-        <rect x="80" y="50" width="44" height="24" rx="3" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
-        <rect x="140" y="50" width="44" height="24" rx="3" fill="#27a060" fill-opacity=".4" stroke="#27a060" stroke-width="2"/>
-        <rect x="200" y="50" width="44" height="24" rx="3" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
-        <text x="42" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#1a1612">The</text>
-        <text x="102" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#1a1612">cat</text>
-        <text x="162" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#27a060" font-weight="700">sat</text>
-        <text x="222" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#1a1612">...</text>
-        <!-- attention arcs from "sat" -->
-        <path d="M162,50 C162,20 42,20 42,50" fill="none" stroke="#27a060" stroke-width="1" opacity=".5" stroke-dasharray="3,2"/>
-        <path d="M162,50 C162,25 102,25 102,50" fill="none" stroke="#27a060" stroke-width="1.8" opacity=".8"/>
-        <!-- label -->
-        <text x="20" y="105" font-family="JetBrains Mono" font-size="8" fill="#7a7268">"sat" attends to all tokens simultaneously</text>
-        <text x="20" y="118" font-family="JetBrains Mono" font-size="8" fill="#27a060">strongest attention → "cat"</text>
+        <!-- Token boxes at top -->
+        <rect x="8"   y="8" width="56" height="22" rx="3" fill="none" stroke="#27a060" stroke-width="1.5"/>
+        <rect x="88"  y="8" width="56" height="22" rx="3" fill="none" stroke="#27a060" stroke-width="1.5"/>
+        <rect x="168" y="8" width="56" height="22" rx="3" fill="none" stroke="#27a060" stroke-width="1.5"/>
+        <rect x="248" y="8" width="56" height="22" rx="3" fill="none" stroke="#27a060" stroke-width="1" stroke-dasharray="4,2" opacity=".5"/>
+        <text x="36"  y="23" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#27a060">"The"</text>
+        <text x="116" y="23" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#27a060">"cat"</text>
+        <text x="196" y="23" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#27a060">"sat"</text>
+        <text x="276" y="23" text-anchor="middle" font-family="JetBrains Mono" font-size="9"  fill="#7a7268">...</text>
+        <!-- Down arrows token → RNN cell -->
+        <line x1="36" y1="30" x2="36" y2="43" stroke="#27a060" stroke-width="1.5"/>
+        <polygon points="32,43 36,49 40,43" fill="#27a060"/>
+        <line x1="116" y1="30" x2="116" y2="43" stroke="#27a060" stroke-width="1.5"/>
+        <polygon points="112,43 116,49 120,43" fill="#27a060"/>
+        <line x1="196" y1="30" x2="196" y2="43" stroke="#27a060" stroke-width="1.5"/>
+        <polygon points="192,43 196,49 200,43" fill="#27a060"/>
+        <!-- RNN cells -->
+        <rect x="8"   y="49" width="56" height="22" rx="3" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
+        <rect x="88"  y="49" width="56" height="22" rx="3" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
+        <rect x="168" y="49" width="56" height="22" rx="3" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
+        <text x="36"  y="64" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#27a060">RNN</text>
+        <text x="116" y="64" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#27a060">RNN</text>
+        <text x="196" y="64" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#27a060">RNN</text>
+        <!-- Hidden state arrows between RNN cells -->
+        <line x1="64" y1="60" x2="88" y2="60" stroke="#27a060" stroke-width="2"/>
+        <polygon points="84,56 88,60 84,64" fill="#27a060"/>
+        <line x1="144" y1="60" x2="168" y2="60" stroke="#27a060" stroke-width="2" opacity=".65"/>
+        <polygon points="164,56 168,60 164,64" fill="#27a060" opacity=".65"/>
+        <line x1="224" y1="60" x2="248" y2="60" stroke="#27a060" stroke-width="2" opacity=".35"/>
+        <polygon points="244,56 248,60 244,64" fill="#27a060" opacity=".35"/>
+        <!-- h labels above arrows -->
+        <text x="76" y="52" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#27a060">h₁</text>
+        <text x="156" y="52" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#27a060" opacity=".65">h₂</text>
+        <text x="236" y="52" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#27a060" opacity=".35">h₃</text>
+        <!-- Explanatory text -->
+        <text x="8"  y="93"  font-family="JetBrains Mono" font-size="8" fill="#27a060">h₁ — strong memory of "The"</text>
+        <text x="8"  y="106" font-family="JetBrains Mono" font-size="8" fill="#7a7268" opacity=".75">h₂ — mostly "cat", some "The"</text>
+        <text x="8"  y="119" font-family="JetBrains Mono" font-size="8" fill="#7a7268" opacity=".45">h₃ — "sat", "The" nearly gone ← fading</text>
+      </svg>
+    </div>
+
+    <div class="diagram-box">
+      <div class="diagram-title">Transformer — Attention Heatmap</div>
+      <svg class="viz" viewBox="0 0 300 160">
+        <!-- Column headers (tokens being attended TO) -->
+        <text x="98"  y="22" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#27a060">The</text>
+        <text x="142" y="22" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#27a060">cat</text>
+        <text x="186" y="22" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#27a060">sat</text>
+        <text x="230" y="22" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#27a060">mat</text>
+        <text x="150" y="12" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#7a7268">← attending TO →</text>
+        <!-- Row headers (tokens attending FROM) -->
+        <text x="70" y="41"  text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#27a060">The</text>
+        <text x="70" y="63"  text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#27a060">cat</text>
+        <text x="70" y="85"  text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#27a060" font-weight="700">sat</text>
+        <text x="70" y="107" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#27a060">mat</text>
+        <text x="10" y="75" font-family="JetBrains Mono" font-size="7" fill="#7a7268" transform="rotate(-90,10,75)">FROM ↓</text>
+        <!-- Attention cells: row=FROM, col=TO. opacity = attention weight -->
+        <!-- Row 0 (The): [0.70, 0.15, 0.10, 0.05] -->
+        <rect x="76"  y="28" width="40" height="22" rx="1" fill="#27a060" opacity=".70"/>
+        <rect x="120" y="28" width="40" height="22" rx="1" fill="#27a060" opacity=".15"/>
+        <rect x="164" y="28" width="40" height="22" rx="1" fill="#27a060" opacity=".10"/>
+        <rect x="208" y="28" width="40" height="22" rx="1" fill="#27a060" opacity=".06"/>
+        <text x="96"  y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="white">0.70</text>
+        <text x="140" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">0.15</text>
+        <text x="184" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">0.10</text>
+        <text x="228" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">0.05</text>
+        <!-- Row 1 (cat): [0.20, 0.65, 0.10, 0.05] -->
+        <rect x="76"  y="51" width="40" height="22" rx="1" fill="#27a060" opacity=".20"/>
+        <rect x="120" y="51" width="40" height="22" rx="1" fill="#27a060" opacity=".65"/>
+        <rect x="164" y="51" width="40" height="22" rx="1" fill="#27a060" opacity=".10"/>
+        <rect x="208" y="51" width="40" height="22" rx="1" fill="#27a060" opacity=".06"/>
+        <text x="96"  y="65" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">0.20</text>
+        <text x="140" y="65" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="white">0.65</text>
+        <text x="184" y="65" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">0.10</text>
+        <text x="228" y="65" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">0.05</text>
+        <!-- Row 2 (sat): [0.10, 0.70, 0.15, 0.05] — KEY ROW: sat → cat is bright -->
+        <rect x="76"  y="74" width="40" height="22" rx="1" fill="#27a060" opacity=".10"/>
+        <rect x="120" y="74" width="40" height="22" rx="1" fill="#27a060" opacity=".70" stroke="#27a060" stroke-width="2"/>
+        <rect x="164" y="74" width="40" height="22" rx="1" fill="#27a060" opacity=".15"/>
+        <rect x="208" y="74" width="40" height="22" rx="1" fill="#27a060" opacity=".06"/>
+        <text x="96"  y="88" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">0.10</text>
+        <text x="140" y="88" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="white" font-weight="700">0.70</text>
+        <text x="184" y="88" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">0.15</text>
+        <text x="228" y="88" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">0.05</text>
+        <!-- Row 3 (mat): [0.10, 0.20, 0.35, 0.35] -->
+        <rect x="76"  y="97" width="40" height="22" rx="1" fill="#27a060" opacity=".10"/>
+        <rect x="120" y="97" width="40" height="22" rx="1" fill="#27a060" opacity=".20"/>
+        <rect x="164" y="97" width="40" height="22" rx="1" fill="#27a060" opacity=".35"/>
+        <rect x="208" y="97" width="40" height="22" rx="1" fill="#27a060" opacity=".35"/>
+        <text x="96"  y="111" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">0.10</text>
+        <text x="140" y="111" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">0.20</text>
+        <text x="184" y="111" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">0.35</text>
+        <text x="228" y="111" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">0.35</text>
+        <!-- Annotation -->
+        <text x="76" y="134" font-family="JetBrains Mono" font-size="8" fill="#27a060">↑ "sat" looks most at "cat" (who sat?)</text>
+        <text x="76" y="147" font-family="JetBrains Mono" font-size="8" fill="#7a7268">brighter = more attention. direct, one step.</text>
       </svg>
     </div>
   </div>
@@ -861,7 +1218,13 @@ function goTo(id) {
   document.getElementById(id).classList.add('active');
   const tab = document.querySelector(`[data-target="${id}"]`);
   if (tab) tab.classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (id === 'home') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    const el = document.getElementById(id);
+    const top = el.getBoundingClientRect().top + window.scrollY - 52;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
   updateProgress(id);
 }
 

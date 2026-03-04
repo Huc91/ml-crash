@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Crash Course</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f0e8;
+  --ink: #1a1612;
+  --muted: #7a7268;
+  --line: #d5cfc4;
+  --c1: #e8522a; /* orange-red */
+  --c2: #2a7ae8; /* blue */
+  --c3: #27a060; /* green */
+  --c4: #9b2ae8; /* purple */
+  --card: #fff9f0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Syne', sans-serif;
+  overflow-x: hidden;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: var(--bg);
+  border-bottom: 1.5px solid var(--ink);
+  display: flex; align-items: center; gap: 0;
+  height: 52px;
+}
+.nav-brand {
+  padding: 0 24px;
+  font-size: 13px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; border-right: 1.5px solid var(--ink);
+  height: 100%; display: flex; align-items: center;
+  white-space: nowrap;
+}
+.nav-tabs {
+  display: flex; overflow-x: auto; scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab {
+  padding: 0 20px; height: 52px; display: flex; align-items: center;
+  font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  cursor: pointer; border-right: 1px solid var(--line);
+  transition: background .15s, color .15s;
+  white-space: nowrap; user-select: none;
+}
+.nav-tab:hover { background: var(--ink); color: var(--bg); }
+.nav-tab.active { background: var(--ink); color: var(--bg); }
+.nav-tab[data-color="c1"].active { background: var(--c1); }
+.nav-tab[data-color="c2"].active { background: var(--c2); }
+.nav-tab[data-color="c3"].active { background: var(--c3); }
+.nav-tab[data-color="c4"].active { background: var(--c4); }
+
+/* PROGRESS */
+.progress-bar {
+  position: fixed; top: 52px; left: 0; height: 3px;
+  background: var(--c1); z-index: 99;
+  transition: width .3s ease;
+}
+
+/* HERO */
+.hero {
+  margin-top: 52px;
+  padding: 80px 60px 60px;
+  border-bottom: 1.5px solid var(--ink);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+  align-items: end;
+}
+.hero-label {
+  font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 20px;
+}
+.hero-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(48px, 6vw, 88px);
+  line-height: 1.0;
+  font-weight: 400;
+}
+.hero-title span { color: var(--c1); font-style: italic; }
+.hero-desc {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; line-height: 1.8; color: var(--muted);
+  max-width: 380px; align-self: end;
+}
+.hero-stats {
+  display: flex; gap: 32px; margin-top: 40px; padding-top: 32px;
+  border-top: 1px solid var(--line);
+  grid-column: 1 / -1;
+}
+.stat-item { display: flex; flex-direction: column; gap: 4px; }
+.stat-num { font-size: 32px; font-weight: 800; }
+.stat-lbl { font-size: 11px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+
+/* SECTIONS */
+.section { display: none; padding: 0 0 120px; }
+.section.active { display: block; }
+
+.section-hero {
+  padding: 48px 60px;
+  border-bottom: 1.5px solid var(--ink);
+  display: flex; align-items: center; gap: 24px;
+}
+.section-num {
+  font-size: 72px; font-weight: 800; line-height: 1;
+  opacity: .08;
+}
+.section-info {}
+.section-eyebrow {
+  font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px;
+}
+.section-heading {
+  font-family: 'Instrument Serif', serif;
+  font-size: 40px; font-weight: 400;
+}
+
+/* CONCEPT CARDS */
+.concepts-grid {
+  padding: 40px 60px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5px; background: var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+}
+.concept-card {
+  background: var(--card);
+  padding: 28px 26px 24px;
+  cursor: pointer;
+  transition: background .15s;
+  position: relative;
+}
+.concept-card:hover { background: var(--bg); }
+.concept-card.expanded { background: var(--ink); color: var(--bg); }
+.concept-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 10px;
+}
+.concept-name {
+  font-size: 16px; font-weight: 700; letter-spacing: .02em;
+}
+.concept-toggle {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+  transition: transform .2s;
+}
+.concept-card.expanded .concept-toggle { transform: rotate(45deg); }
+.concept-short {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--muted);
+  line-height: 1.6;
+}
+.concept-card.expanded .concept-short { color: #aaa; }
+.concept-detail {
+  display: none;
+  margin-top: 16px; padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,.15);
+}
+.concept-card:not(.expanded) .concept-detail { border-top-color: var(--line); }
+.concept-card.expanded .concept-detail { display: block; }
+.concept-card:not(.expanded) .concept-detail { display: none !important; }
+.concept-body {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; line-height: 1.9; color: #ccc;
+}
+.concept-card:not(.expanded) .concept-body { color: var(--muted); }
+.concept-example {
+  margin-top: 14px; padding: 12px 14px;
+  background: rgba(255,255,255,.06);
+  border-left: 3px solid;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; line-height: 1.7; color: #bbb;
+  border-radius: 0 4px 4px 0;
+}
+.concept-card:not(.expanded) .concept-example {
+  background: rgba(0,0,0,.04); color: var(--muted);
+}
+.ex-label {
+  font-size: 9px; letter-spacing: .15em; text-transform: uppercase;
+  opacity: .6; margin-bottom: 4px;
+}
+
+/* COLOR accents per section */
+[data-section="prob"] .concept-card.expanded { --acc: var(--c1); }
+[data-section="ml"]   .concept-card.expanded { --acc: var(--c2); }
+[data-section="arch"] .concept-card.expanded { --acc: var(--c3); }
+[data-section="metr"] .concept-card.expanded { --acc: var(--c4); }
+
+[data-section="prob"] .concept-example { border-color: var(--c1); }
+[data-section="ml"]   .concept-example { border-color: var(--c2); }
+[data-section="arch"] .concept-example { border-color: var(--c3); }
+[data-section="metr"] .concept-example { border-color: var(--c4); }
+
+/* VISUAL DIAGRAMS */
+.diagram-row {
+  padding: 40px 60px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 24px;
+}
+.diagram-box {
+  border: 1.5px solid var(--ink);
+  padding: 24px;
+  border-radius: 2px;
+}
+.diagram-title {
+  font-size: 12px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; margin-bottom: 16px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--line);
+}
+.viz { width: 100%; }
+
+/* QUIZ */
+.quiz-section {
+  padding: 40px 60px;
+}
+.quiz-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 28px; margin-bottom: 28px;
+}
+.quiz-card {
+  border: 1.5px solid var(--ink);
+  margin-bottom: 16px; border-radius: 2px; overflow: hidden;
+}
+.quiz-q {
+  padding: 18px 22px; background: var(--card);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px;
+}
+.quiz-q:hover { background: var(--bg); }
+.quiz-arrow { font-size: 12px; flex-shrink: 0; transition: transform .2s; }
+.quiz-card.open .quiz-arrow { transform: rotate(90deg); }
+.quiz-a {
+  display: none; padding: 16px 22px;
+  background: var(--ink); color: var(--bg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; line-height: 1.8;
+}
+.quiz-card.open .quiz-a { display: block; }
+.correct { color: var(--c3); font-weight: 700; }
+
+/* FORMULA STRIP */
+.formula-strip {
+  padding: 32px 60px;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--ink); color: var(--bg);
+  display: flex; flex-wrap: wrap; gap: 32px;
+  align-items: center;
+}
+.formula-item {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+.formula-name { font-size: 9px; letter-spacing: .15em; text-transform: uppercase; opacity: .5; margin-bottom: 4px; }
+.formula-eq { font-size: 14px; }
+
+/* HOME */
+#home { display: block; }
+.module-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5px; background: var(--ink);
+  margin: 0; padding: 0;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+}
+.module-card {
+  background: var(--card); padding: 32px 28px;
+  cursor: pointer; transition: background .15s;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.module-card:hover { background: var(--bg); }
+.module-num { font-size: 11px; color: var(--muted); letter-spacing: .1em; }
+.module-name { font-family: 'Instrument Serif', serif; font-size: 28px; }
+.module-count { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+.module-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  margin-top: 8px;
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.section.active { animation: fadeIn .3s ease; }
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+  .hero { grid-template-columns: 1fr; padding: 40px 24px 32px; }
+  .section-hero { padding: 32px 24px; }
+  .concepts-grid { padding: 0; }
+  .diagram-row, .quiz-section, .formula-strip { padding: 28px 24px; }
+  .hero-stats { flex-wrap: wrap; gap: 20px; }
+  .module-list { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">ML Crash Course</div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" data-target="home">Home</div>
+    <div class="nav-tab" data-target="prob" data-color="c1">① Probability</div>
+    <div class="nav-tab" data-target="ml" data-color="c2">② ML Concepts</div>
+    <div class="nav-tab" data-target="arch" data-color="c3">③ Architectures</div>
+    <div class="nav-tab" data-target="metr" data-color="c4">④ Metrics</div>
+  </div>
+</nav>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+
+<!-- HOME -->
+<div id="home" class="section active">
+  <div class="hero">
+    <div>
+      <div class="hero-label">A visual crash course</div>
+      <h1 class="hero-title">Machine<br>Learning<br><span>Foundations</span></h1>
+    </div>
+    <div class="hero-desc">
+      Four modules. Every core concept explained plainly.<br>
+      Click any card to expand its full explanation + example.<br><br>
+      Start from module 1 or jump straight to any topic.
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><span class="stat-num" style="color:var(--c1)">3</span><span class="stat-lbl">Probability</span></div>
+      <div class="stat-item"><span class="stat-num" style="color:var(--c2)">8</span><span class="stat-lbl">ML Concepts</span></div>
+      <div class="stat-item"><span class="stat-num" style="color:var(--c3)">3</span><span class="stat-lbl">Architectures</span></div>
+      <div class="stat-item"><span class="stat-num" style="color:var(--c4)">6</span><span class="stat-lbl">Metrics</span></div>
+      <div class="stat-item"><span class="stat-num">20</span><span class="stat-lbl">Total Concepts</span></div>
+    </div>
+  </div>
+
+  <div class="module-list">
+    <div class="module-card" onclick="goTo('prob')">
+      <div class="module-num">Module 01</div>
+      <div class="module-name">Probabilistic<br>Concepts</div>
+      <div class="module-count">3 concepts — Sampling, Determinism, Distribution</div>
+      <div class="module-dot" style="background:var(--c1)"></div>
+    </div>
+    <div class="module-card" onclick="goTo('ml')">
+      <div class="module-num">Module 02</div>
+      <div class="module-name">ML<br>Concepts</div>
+      <div class="module-count">8 concepts — Supervision, Backprop, Loss & more</div>
+      <div class="module-dot" style="background:var(--c2)"></div>
+    </div>
+    <div class="module-card" onclick="goTo('arch')">
+      <div class="module-num">Module 03</div>
+      <div class="module-name">Neural<br>Architectures</div>
+      <div class="module-count">3 types — Feedforward, Recurrent, Transformer</div>
+      <div class="module-dot" style="background:var(--c3)"></div>
+    </div>
+    <div class="module-card" onclick="goTo('metr')">
+      <div class="module-num">Module 04</div>
+      <div class="module-name">Evaluation<br>Metrics</div>
+      <div class="module-count">6 metrics — Accuracy, F1, Cosine Similarity & more</div>
+      <div class="module-dot" style="background:var(--c4)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBABILITY -->
+<div id="prob" class="section" data-section="prob">
+  <div class="section-hero">
+    <div class="section-num" style="color:var(--c1)">01</div>
+    <div class="section-info">
+      <div class="section-eyebrow">Module One</div>
+      <div class="section-heading" style="color:var(--c1)">Probabilistic Concepts</div>
+    </div>
+  </div>
+
+  <div class="concepts-grid">
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top">
+        <div class="concept-name">Sampling</div>
+        <div class="concept-toggle">+</div>
+      </div>
+      <div class="concept-short">Drawing values from a probability distribution.</div>
+      <div class="concept-detail">
+        <div class="concept-body">
+          Sampling means picking a random outcome according to a probability distribution. Instead of always picking the most likely result, you draw a value — some outcomes come up more often because they're more probable.<br><br>
+          In language models, "temperature" controls sampling: high temp → more random draws; low temp → nearly always the top pick.
+        </div>
+        <div class="concept-example" style="border-color:var(--c1)">
+          <div class="ex-label">Example</div>
+          Roll a loaded die where 6 appears 50% of the time. Sampling from it: you don't always get 6, but you get it most. That's sampling from a skewed distribution.
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top">
+        <div class="concept-name">Determinism</div>
+        <div class="concept-toggle">+</div>
+      </div>
+      <div class="concept-short">Same input always yields the same output — no randomness.</div>
+      <div class="concept-detail">
+        <div class="concept-body">
+          A deterministic system has zero randomness. Given identical inputs and state, it produces the exact same output every time. Contrast with stochastic systems (like sampling), which introduce randomness.<br><br>
+          In ML: inference at temperature=0 is deterministic (always the argmax). Training with a fixed random seed is pseudo-deterministic.
+        </div>
+        <div class="concept-example" style="border-color:var(--c1)">
+          <div class="ex-label">Example</div>
+          A calculator is deterministic: 3 + 4 = 7, always. A dice roll is stochastic: same throw, different outcomes.
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top">
+        <div class="concept-name">Distribution</div>
+        <div class="concept-toggle">+</div>
+      </div>
+      <div class="concept-short">A function describing how probability is spread over outcomes.</div>
+      <div class="concept-detail">
+        <div class="concept-body">
+          A probability distribution assigns a likelihood to every possible outcome. Common types: Gaussian (bell curve) for continuous values, Categorical for discrete classes, Bernoulli for binary yes/no.<br><br>
+          In ML: model outputs are often distributions (e.g. softmax gives a categorical distribution over class labels).
+        </div>
+        <div class="concept-example" style="border-color:var(--c1)">
+          <div class="ex-label">Example</div>
+          Human heights follow a Gaussian distribution — most people cluster near the mean (~170cm), fewer are very short or very tall. A model predicting heights should output this shape.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Distribution Visual -->
+  <div class="diagram-row">
+    <div class="diagram-box">
+      <div class="diagram-title">Gaussian Distribution</div>
+      <svg class="viz" viewBox="0 0 340 120">
+        <defs>
+          <linearGradient id="gaussGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e8522a" stop-opacity=".4"/>
+            <stop offset="100%" stop-color="#e8522a" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M20,105 C60,105 80,20 170,10 C260,20 280,105 320,105 Z" fill="url(#gaussGrad)" stroke="#e8522a" stroke-width="2" fill-opacity=".5"/>
+        <line x1="170" y1="10" x2="170" y2="105" stroke="#e8522a" stroke-width="1" stroke-dasharray="4,3" opacity=".6"/>
+        <text x="170" y="118" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#7a7268">μ (mean)</text>
+        <text x="30" y="60" font-family="JetBrains Mono" font-size="9" fill="#7a7268">low prob</text>
+        <text x="250" y="60" font-family="JetBrains Mono" font-size="9" fill="#7a7268">low prob</text>
+      </svg>
+    </div>
+    <div class="diagram-box">
+      <div class="diagram-title">Sampling vs Argmax</div>
+      <svg class="viz" viewBox="0 0 340 120">
+        <!-- bars -->
+        <rect x="30" y="40" width="40" height="55" fill="#e8522a" opacity=".7" rx="2"/>
+        <rect x="90" y="65" width="40" height="30" fill="#e8522a" opacity=".4" rx="2"/>
+        <rect x="150" y="78" width="40" height="17" fill="#e8522a" opacity=".3" rx="2"/>
+        <rect x="210" y="85" width="40" height="10" fill="#e8522a" opacity=".2" rx="2"/>
+        <text x="50" y="36" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#e8522a">0.55</text>
+        <text x="110" y="61" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#7a7268">0.25</text>
+        <text x="170" y="74" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#7a7268">0.14</text>
+        <text x="230" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#7a7268">0.06</text>
+        <line x1="20" y1="95" x2="270" y2="95" stroke="#d5cfc4" stroke-width="1"/>
+        <text x="50" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">cat</text>
+        <text x="110" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">dog</text>
+        <text x="170" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">bird</text>
+        <text x="230" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">fish</text>
+        <text x="290" y="50" font-family="JetBrains Mono" font-size="8" fill="#e8522a">← argmax</text>
+        <text x="290" y="65" font-family="JetBrains Mono" font-size="8" fill="#7a7268">sample</text>
+        <text x="290" y="77" font-family="JetBrains Mono" font-size="8" fill="#7a7268">any bar</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ML CONCEPTS -->
+<div id="ml" class="section" data-section="ml">
+  <div class="section-hero">
+    <div class="section-num" style="color:var(--c2)">02</div>
+    <div class="section-info">
+      <div class="section-eyebrow">Module Two</div>
+      <div class="section-heading" style="color:var(--c2)">ML Concepts</div>
+    </div>
+  </div>
+
+  <div class="concepts-grid">
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Supervision</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Learning from labeled input–output pairs.</div>
+      <div class="concept-detail">
+        <div class="concept-body">In supervised learning, every training example has a known label. The model sees input X, predicts Ŷ, compares to true Y, and adjusts. This requires human-annotated data — expensive but powerful.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>Email spam detection: 10,000 emails labeled "spam" or "not spam". Model learns to map email text → label.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Self-Supervision</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Creating labels from the data itself — no human needed.</div>
+      <div class="concept-detail">
+        <div class="concept-body">Self-supervised models generate their own supervision signal from raw data. The most famous example: language modeling — mask a word, predict it from context. No human labels needed, so you can use the entire internet.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>"The cat sat on the ___." The model must predict "mat". The label came free from the sentence itself. This is how GPT-style models are pre-trained.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Log-Likelihood</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Log of the probability the model assigns to the true output.</div>
+      <div class="concept-detail">
+        <div class="concept-body">If a model assigns probability p to the correct answer, log-likelihood = log(p). We want this to be as high as possible (less negative). We use log because: (1) it's numerically stable with tiny probabilities, (2) turns products into sums, (3) same argmax as likelihood.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>Model says P("cat") = 0.8 for correct class. log(0.8) ≈ −0.22. If it said P("cat") = 0.1, log(0.1) ≈ −2.3 — much worse.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Loss Function</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">A number measuring how wrong the model's prediction is.</div>
+      <div class="concept-detail">
+        <div class="concept-body">The loss function turns prediction error into a single scalar. Training = minimizing this number. Common losses: Cross-Entropy for classification, MSE for regression. The entire training loop revolves around reducing this value.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>Prediction: [0.1, 0.8, 0.1]. True label: class 1. Cross-entropy loss = −log(0.8) ≈ 0.22. If prediction were [0.33, 0.34, 0.33], loss = −log(0.34) ≈ 1.08 — much higher.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Gradient Descent</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Nudging parameters downhill on the loss surface.</div>
+      <div class="concept-detail">
+        <div class="concept-body">Imagine loss as a hilly landscape. Each parameter is a dimension. Gradient descent computes the slope (gradient) and takes a small step in the downhill direction. Repeat thousands of times → reach a valley (local minimum). Learning rate controls step size.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>weight ← weight − lr × gradient. If weight=2.0, gradient=0.5, lr=0.1: new weight = 2.0 − 0.1×0.5 = 1.95. One tiny step toward lower loss.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Backpropagation</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Efficiently computing gradients through a network using the chain rule.</div>
+      <div class="concept-detail">
+        <div class="concept-body">Backprop is the algorithm that calculates how much each weight contributed to the loss. It works backward from the output using the chain rule of calculus: ∂L/∂w = ∂L/∂out × ∂out/∂w. Without it, training deep networks would be computationally infeasible.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>Loss → Layer 3 → Layer 2 → Layer 1. Each layer's gradient depends on the next layer's gradient × local derivative. Computed efficiently in one backward pass.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Hyperparameter Tuning</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Choosing settings that control the training process itself.</div>
+      <div class="concept-detail">
+        <div class="concept-body">Hyperparameters are not learned — you set them before training. Examples: learning rate, batch size, number of layers, dropout rate. Tuning means searching for values that give best validation performance. Methods: grid search, random search, Bayesian optimization.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>Try lr ∈ {0.1, 0.01, 0.001} × batch_size ∈ {32, 64, 128}. Train each combo, pick the one with lowest validation loss. That's a basic grid search.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Cross Entropy (Loss)</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Measures difference between predicted and true probability distributions.</div>
+      <div class="concept-detail">
+        <div class="concept-body">Cross-entropy = −Σ y·log(ŷ). For classification, the true label y is one-hot, so only the log probability of the correct class matters. Minimizing cross-entropy = maximizing log-likelihood of correct labels. Standard loss for classification tasks.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>True: [0,1,0]. Predicted: [0.1, 0.7, 0.2]. Loss = −(0·log0.1 + 1·log0.7 + 0·log0.2) = −log(0.7) ≈ 0.36.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gradient descent visual -->
+  <div class="diagram-row">
+    <div class="diagram-box">
+      <div class="diagram-title">Gradient Descent — Loss Landscape</div>
+      <svg class="viz" viewBox="0 0 340 130">
+        <defs>
+          <linearGradient id="lossGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#2a7ae8" stop-opacity=".15"/>
+            <stop offset="100%" stop-color="#2a7ae8" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- loss curve -->
+        <path d="M20,20 C60,18 80,90 160,100 C220,108 270,40 320,35" fill="none" stroke="#2a7ae8" stroke-width="2.5"/>
+        <!-- steps -->
+        <circle cx="60" cy="28" r="5" fill="#2a7ae8" opacity=".9"/>
+        <circle cx="95" cy="55" r="5" fill="#2a7ae8" opacity=".8"/>
+        <circle cx="125" cy="78" r="5" fill="#2a7ae8" opacity=".7"/>
+        <circle cx="148" cy="94" r="5" fill="#2a7ae8" opacity=".6"/>
+        <circle cx="163" cy="100" r="6" fill="#2a7ae8"/>
+        <!-- arrows -->
+        <path d="M60,28 L95,55" stroke="#2a7ae8" stroke-width="1" stroke-dasharray="3,2" marker-end="none" opacity=".5"/>
+        <path d="M95,55 L125,78" stroke="#2a7ae8" stroke-width="1" stroke-dasharray="3,2" opacity=".5"/>
+        <path d="M125,78 L148,94" stroke="#2a7ae8" stroke-width="1" stroke-dasharray="3,2" opacity=".5"/>
+        <text x="170" y="96" font-family="JetBrains Mono" font-size="9" fill="#2a7ae8">minimum</text>
+        <text x="25" y="118" font-family="JetBrains Mono" font-size="9" fill="#7a7268">← parameter value →</text>
+        <text x="10" y="14" font-family="JetBrains Mono" font-size="9" fill="#7a7268" transform="rotate(-90,10,70)">loss</text>
+      </svg>
+    </div>
+    <div class="diagram-box">
+      <div class="diagram-title">Backpropagation — Chain Rule</div>
+      <svg class="viz" viewBox="0 0 340 130">
+        <!-- boxes -->
+        <rect x="20" y="45" width="60" height="32" rx="3" fill="none" stroke="#2a7ae8" stroke-width="1.5"/>
+        <rect x="130" y="45" width="60" height="32" rx="3" fill="none" stroke="#2a7ae8" stroke-width="1.5"/>
+        <rect x="240" y="45" width="60" height="32" rx="3" fill="none" stroke="#2a7ae8" stroke-width="1.5"/>
+        <text x="50" y="65" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a1612">Layer 1</text>
+        <text x="160" y="65" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a1612">Layer 2</text>
+        <text x="270" y="65" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#1a1612">Loss</text>
+        <!-- forward arrows -->
+        <path d="M80,61 L130,61" stroke="#7a7268" stroke-width="1.5" marker-end="url(#arr)"/>
+        <path d="M190,61 L240,61" stroke="#7a7268" stroke-width="1.5"/>
+        <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7a7268"/></marker>
+        <marker id="arrB" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2a7ae8"/></marker></defs>
+        <text x="98" y="55" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">forward →</text>
+        <!-- backward arrows -->
+        <path d="M130,79 L80,79" stroke="#2a7ae8" stroke-width="1.5" marker-end="url(#arrB)"/>
+        <path d="M240,79 L190,79" stroke="#2a7ae8" stroke-width="1.5" marker-end="url(#arrB)"/>
+        <text x="98" y="94" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#2a7ae8">← gradients</text>
+        <text x="50" y="118" font-family="JetBrains Mono" font-size="8" fill="#7a7268">∂L/∂w₁ = ∂L/∂out × ∂out/∂w₁</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ARCHITECTURES -->
+<div id="arch" class="section" data-section="arch">
+  <div class="section-hero">
+    <div class="section-num" style="color:var(--c3)">03</div>
+    <div class="section-info">
+      <div class="section-eyebrow">Module Three</div>
+      <div class="section-heading" style="color:var(--c3)">Neural Network Architectures</div>
+    </div>
+  </div>
+
+  <div class="concepts-grid">
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Feedforward (MLP)</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Layers of neurons, data flows one direction: input → output.</div>
+      <div class="concept-detail">
+        <div class="concept-body">The simplest neural network. Input → hidden layer(s) → output. Each neuron: takes weighted sum of inputs, applies non-linear activation (ReLU, sigmoid). No memory, no loops. Great for tabular data and fixed-size inputs. Foundation of all deep learning.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>Predicting house prices: [sqft, bedrooms, location] → 2 hidden layers → predicted_price. Fixed input size, fixed output size, pure forward pass.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Recurrent (RNN/LSTM)</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Has memory — processes sequences by feeding output back as input.</div>
+      <div class="concept-detail">
+        <div class="concept-body">RNNs process sequences step by step, maintaining a hidden state that carries information forward. Problem: vanishing gradients (can't remember far back). LSTMs fix this with gates (forget, input, output) that control what to keep/discard. Good for time series, but largely replaced by Transformers for NLP.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>Reading "The bank by the river bank…" — an LSTM's hidden state remembers "river" when parsing the second "bank", helping disambiguate its meaning.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Transformer</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Processes all tokens in parallel using self-attention.</div>
+      <div class="concept-detail">
+        <div class="concept-body">Transformers use self-attention: every token attends to every other token simultaneously (no sequential processing). Key components: multi-head attention, positional encoding, feed-forward sublayers, layer norm. Parallelizable → scalable. Powers GPT, BERT, and virtually all modern LLMs.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>In "The animal didn't cross the street because it was too tired" — self-attention lets "it" directly attend to "animal" with high weight, resolving the reference without reading sequentially.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Architecture diagrams -->
+  <div class="diagram-row">
+    <div class="diagram-box">
+      <div class="diagram-title">Feedforward Network</div>
+      <svg class="viz" viewBox="0 0 340 130">
+        <!-- Input nodes -->
+        <circle cx="40" cy="35" r="10" fill="none" stroke="#27a060" stroke-width="1.5"/>
+        <circle cx="40" cy="65" r="10" fill="none" stroke="#27a060" stroke-width="1.5"/>
+        <circle cx="40" cy="95" r="10" fill="none" stroke="#27a060" stroke-width="1.5"/>
+        <!-- Hidden nodes -->
+        <circle cx="140" cy="25" r="10" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
+        <circle cx="140" cy="55" r="10" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
+        <circle cx="140" cy="85" r="10" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
+        <circle cx="140" cy="110" r="10" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
+        <!-- Output node -->
+        <circle cx="240" cy="65" r="12" fill="#27a060" fill-opacity=".4" stroke="#27a060" stroke-width="2"/>
+        <!-- connections (sample) -->
+        <line x1="50" y1="35" x2="130" y2="25" stroke="#27a060" stroke-width=".7" opacity=".4"/>
+        <line x1="50" y1="35" x2="130" y2="55" stroke="#27a060" stroke-width=".7" opacity=".4"/>
+        <line x1="50" y1="65" x2="130" y2="55" stroke="#27a060" stroke-width=".7" opacity=".4"/>
+        <line x1="50" y1="65" x2="130" y2="85" stroke="#27a060" stroke-width=".7" opacity=".4"/>
+        <line x1="50" y1="95" x2="130" y2="85" stroke="#27a060" stroke-width=".7" opacity=".4"/>
+        <line x1="50" y1="95" x2="130" y2="110" stroke="#27a060" stroke-width=".7" opacity=".4"/>
+        <line x1="150" y1="25" x2="228" y2="60" stroke="#27a060" stroke-width=".7" opacity=".4"/>
+        <line x1="150" y1="55" x2="228" y2="63" stroke="#27a060" stroke-width=".7" opacity=".4"/>
+        <line x1="150" y1="85" x2="228" y2="67" stroke="#27a060" stroke-width=".7" opacity=".4"/>
+        <line x1="150" y1="110" x2="228" y2="70" stroke="#27a060" stroke-width=".7" opacity=".4"/>
+        <!-- labels -->
+        <text x="40" y="120" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">input</text>
+        <text x="140" y="125" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#7a7268">hidden</text>
+        <text x="240" y="85" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#27a060">output</text>
+        <text x="290" y="50" font-family="JetBrains Mono" font-size="9" fill="#7a7268">→ one</text>
+        <text x="290" y="63" font-family="JetBrains Mono" font-size="9" fill="#7a7268">direction</text>
+      </svg>
+    </div>
+    <div class="diagram-box">
+      <div class="diagram-title">Self-Attention (Transformer)</div>
+      <svg class="viz" viewBox="0 0 340 130">
+        <!-- tokens -->
+        <rect x="20" y="50" width="44" height="24" rx="3" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
+        <rect x="80" y="50" width="44" height="24" rx="3" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
+        <rect x="140" y="50" width="44" height="24" rx="3" fill="#27a060" fill-opacity=".4" stroke="#27a060" stroke-width="2"/>
+        <rect x="200" y="50" width="44" height="24" rx="3" fill="#27a060" fill-opacity=".2" stroke="#27a060" stroke-width="1.5"/>
+        <text x="42" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#1a1612">The</text>
+        <text x="102" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#1a1612">cat</text>
+        <text x="162" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#27a060" font-weight="700">sat</text>
+        <text x="222" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#1a1612">...</text>
+        <!-- attention arcs from "sat" -->
+        <path d="M162,50 C162,20 42,20 42,50" fill="none" stroke="#27a060" stroke-width="1" opacity=".5" stroke-dasharray="3,2"/>
+        <path d="M162,50 C162,25 102,25 102,50" fill="none" stroke="#27a060" stroke-width="1.8" opacity=".8"/>
+        <!-- label -->
+        <text x="20" y="105" font-family="JetBrains Mono" font-size="8" fill="#7a7268">"sat" attends to all tokens simultaneously</text>
+        <text x="20" y="118" font-family="JetBrains Mono" font-size="8" fill="#27a060">strongest attention → "cat"</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- METRICS -->
+<div id="metr" class="section" data-section="metr">
+  <div class="section-hero">
+    <div class="section-num" style="color:var(--c4)">04</div>
+    <div class="section-info">
+      <div class="section-eyebrow">Module Four</div>
+      <div class="section-heading" style="color:var(--c4)">Evaluation Metrics</div>
+    </div>
+  </div>
+
+  <div class="concepts-grid">
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Accuracy</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Fraction of predictions that were correct.</div>
+      <div class="concept-detail">
+        <div class="concept-body">Accuracy = correct predictions / total predictions. Simple and intuitive, but misleading on imbalanced datasets. If 99% of emails are not spam, a model that always says "not spam" gets 99% accuracy while being useless.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>100 predictions, 87 correct → Accuracy = 0.87. Fine metric when classes are balanced; dangerous otherwise.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Precision</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Of all positive predictions, how many were actually positive?</div>
+      <div class="concept-detail">
+        <div class="concept-body">Precision = TP / (TP + FP). High precision means: when the model says "positive", it's usually right. Low FP rate. Matters when false alarms are costly — e.g. flagging innocent users as fraudsters.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>Model flags 10 transactions as fraud. 8 are real fraud, 2 are false alarms. Precision = 8/10 = 0.8. The model is right 80% of the time when it cries wolf.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Recall</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Of all actual positives, how many did the model catch?</div>
+      <div class="concept-detail">
+        <div class="concept-body">Recall = TP / (TP + FN). High recall means: few real positives are missed. Low FN rate. Matters when missing a positive is costly — e.g. missing cancer in a scan. Precision and recall trade off: raising threshold improves precision, hurts recall.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>50 fraudulent transactions exist. Model catches 40, misses 10. Recall = 40/50 = 0.8. 20% of fraud slipped through.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">F1 Score</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Harmonic mean of precision and recall.</div>
+      <div class="concept-detail">
+        <div class="concept-body">F1 = 2 × (Precision × Recall) / (Precision + Recall). Balances both metrics. Useful when you need a single number that penalizes extreme imbalance between precision and recall. F1 = 1 is perfect; F1 = 0 is worst.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>Precision = 0.8, Recall = 0.6. F1 = 2×(0.8×0.6)/(0.8+0.6) = 0.96/1.4 ≈ 0.686. Lower than the arithmetic mean (0.7) — the harmonic mean deliberately penalizes imbalance between the two metrics, pulling the score toward the weaker one.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Cosine Similarity</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Angle-based similarity between two vectors, ignoring magnitude.</div>
+      <div class="concept-detail">
+        <div class="concept-body">cos(θ) = (A·B) / (|A||B|). Ranges from −1 to 1. 1 = identical direction, 0 = orthogonal, −1 = opposite. Used in NLP to compare word/sentence embeddings. Focuses on direction not length — "dog" and "puppy" are close in embedding space.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>Embedding of "king" and "queen" might have cosine similarity ≈ 0.85 (very similar), while "king" and "banana" ≈ 0.1 (unrelated). Powers semantic search.</div>
+      </div>
+    </div>
+
+    <div class="concept-card" onclick="toggle(this)">
+      <div class="concept-top"><div class="concept-name">Cross Entropy (Metric)</div><div class="concept-toggle">+</div></div>
+      <div class="concept-short">Measures how well predicted probabilities match true distribution.</div>
+      <div class="concept-detail">
+        <div class="concept-body">As a metric (not just a loss), cross-entropy quantifies the "surprise" of seeing true labels given predicted probabilities. Lower = better calibrated model. Often reported as perplexity = exp(cross-entropy) for language models — how surprised the model is on average.</div>
+        <div class="concept-example"><div class="ex-label">Example</div>A language model with perplexity 10 is, on average, as uncertain as choosing uniformly among 10 options. Perplexity 2 would be excellent; 100 would be poor.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formula strip -->
+  <div class="formula-strip">
+    <div class="formula-item"><div class="formula-name">Precision</div><div class="formula-eq">TP / (TP + FP)</div></div>
+    <div class="formula-item"><div class="formula-name">Recall</div><div class="formula-eq">TP / (TP + FN)</div></div>
+    <div class="formula-item"><div class="formula-name">F1</div><div class="formula-eq">2·P·R / (P + R)</div></div>
+    <div class="formula-item"><div class="formula-name">Cosine Sim</div><div class="formula-eq">A·B / |A||B|</div></div>
+    <div class="formula-item"><div class="formula-name">Cross Entropy</div><div class="formula-eq">−Σ y·log(ŷ)</div></div>
+    <div class="formula-item"><div class="formula-name">Perplexity</div><div class="formula-eq">exp(H(p,q))</div></div>
+  </div>
+
+  <!-- Precision/Recall tradeoff visual -->
+  <div class="diagram-row">
+    <div class="diagram-box">
+      <div class="diagram-title">Precision–Recall Tradeoff</div>
+      <svg class="viz" viewBox="0 0 340 130">
+        <defs>
+          <linearGradient id="prGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#9b2ae8"/>
+            <stop offset="100%" stop-color="#fb7185"/>
+          </linearGradient>
+        </defs>
+        <path d="M30,20 C60,20 100,90 300,110" fill="none" stroke="url(#prGrad)" stroke-width="2.5"/>
+        <circle cx="100" cy="38" r="5" fill="#9b2ae8"/>
+        <circle cx="180" cy="68" r="5" fill="#c050d8"/>
+        <circle cx="250" cy="92" r="5" fill="#fb7185"/>
+        <text x="105" y="32" font-family="JetBrains Mono" font-size="8" fill="#9b2ae8">high precision</text>
+        <text x="105" y="42" font-family="JetBrains Mono" font-size="8" fill="#9b2ae8">low recall</text>
+        <text x="255" y="86" font-family="JetBrains Mono" font-size="8" fill="#fb7185">low precision</text>
+        <text x="255" y="96" font-family="JetBrains Mono" font-size="8" fill="#fb7185">high recall</text>
+        <text x="30" y="125" font-family="JetBrains Mono" font-size="9" fill="#7a7268">↑ precision</text>
+        <text x="290" y="125" font-family="JetBrains Mono" font-size="9" fill="#7a7268">recall →</text>
+      </svg>
+    </div>
+    <div class="diagram-box">
+      <div class="diagram-title">Cosine Similarity — Vector Space</div>
+      <svg class="viz" viewBox="0 0 340 130">
+        <line x1="60" y1="110" x2="60" y2="20" stroke="#d5cfc4" stroke-width="1"/>
+        <line x1="20" y1="110" x2="320" y2="110" stroke="#d5cfc4" stroke-width="1"/>
+        <!-- vectors -->
+        <line x1="60" y1="110" x2="180" y2="30" stroke="#9b2ae8" stroke-width="2.5" marker-end="url(#arrV1)"/>
+        <line x1="60" y1="110" x2="210" y2="50" stroke="#fb7185" stroke-width="2.5" marker-end="url(#arrV2)"/>
+        <defs>
+          <marker id="arrV1" markerWidth="7" markerHeight="7" refX="3" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9b2ae8"/></marker>
+          <marker id="arrV2" markerWidth="7" markerHeight="7" refX="3" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#fb7185"/></marker>
+        </defs>
+        <!-- angle arc -->
+        <path d="M95,96 A40,40 0 0,0 84,78" fill="none" stroke="#1a1612" stroke-width="1.5"/>
+        <text x="100" y="85" font-family="JetBrains Mono" font-size="9" fill="#1a1612">θ</text>
+        <!-- labels -->
+        <text x="185" y="26" font-family="JetBrains Mono" font-size="9" fill="#9b2ae8">"king"</text>
+        <text x="215" y="46" font-family="JetBrains Mono" font-size="9" fill="#fb7185">"queen"</text>
+        <text x="160" y="125" font-family="JetBrains Mono" font-size="8" fill="#7a7268">cos(θ) ≈ 0.85 → very similar</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="quiz-section">
+    <div class="quiz-title">Quick Check ✦</div>
+    <div class="quiz-card" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">A cancer detection model misses 30% of real cases. Which metric is suffering? <span class="quiz-arrow">▶</span></div>
+      <div class="quiz-a"><span class="correct">Recall</span> — the model has low recall (TP rate). Missing real positives = high false negatives. In medical diagnosis, recall is critical.</div>
+    </div>
+    <div class="quiz-card" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">Why use log-likelihood instead of plain likelihood? <span class="quiz-arrow">▶</span></div>
+      <div class="quiz-a"><span class="correct">Three reasons:</span> (1) Numerical stability — probabilities get tiny (0.0001^1000), log keeps them manageable. (2) Turns multiplications of probabilities into additions. (3) Same maximum, easier optimization.</div>
+    </div>
+    <div class="quiz-card" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">What makes Transformers better than RNNs for long sequences? <span class="quiz-arrow">▶</span></div>
+      <div class="quiz-a"><span class="correct">Self-attention</span> — every token directly attends to every other token in one step. RNNs must pass information through many sequential steps, causing vanishing gradients. Transformers also process all tokens in parallel, so they're much faster to train.</div>
+    </div>
+    <div class="quiz-card" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">A model has Precision=0.9 but Recall=0.2. Is this good? <span class="quiz-arrow">▶</span></div>
+      <div class="quiz-a">It depends on the task, but <span class="correct">F1 ≈ 0.33</span> — very poor overall. The model is conservative: when it predicts positive, it's usually right (high precision), but it misses 80% of actual positives. F1 penalizes this imbalance heavily.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function goTo(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const tab = document.querySelector(`[data-target="${id}"]`);
+  if (tab) tab.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateProgress(id);
+}
+
+function toggle(card) {
+  const wasExpanded = card.classList.contains('expanded');
+  // close all in same grid
+  card.closest('.concepts-grid').querySelectorAll('.concept-card').forEach(c => c.classList.remove('expanded'));
+  if (!wasExpanded) card.classList.add('expanded');
+}
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const target = tab.dataset.target;
+    goTo(target);
+  });
+});
+
+const progressMap = { home: 0, prob: 25, ml: 50, arch: 75, metr: 100 };
+function updateProgress(id) {
+  document.getElementById('progressBar').style.width = (progressMap[id] || 0) + '%';
+  const colors = { prob: 'var(--c1)', ml: 'var(--c2)', arch: 'var(--c3)', metr: 'var(--c4)' };
+  document.getElementById('progressBar').style.background = colors[id] || 'var(--c1)';
+}
+</script>
+</body>
+</html>
